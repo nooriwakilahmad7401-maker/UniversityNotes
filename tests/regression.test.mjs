@@ -57,9 +57,13 @@ test('storage failure restores the last saved record', () => {
 test('encrypted backups authenticate the password and reject tampering', async () => {
   const { webcrypto } = await import('node:crypto');
   const ctx = vm.createContext({crypto:webcrypto,TextEncoder,TextDecoder,Blob,Uint8Array,btoa,atob,BACKUP_LIMIT:8*1024*1024,validateBackup:JSON.parse});
-  vm.runInContext(app.match(/^const BACKUP_KDF_ITERATIONS = .*;$/m)[0] + '\n' + ['backupBase64','backupBytes','backupKey','encryptBackup','decodeBackup'].map(fn).join('\n'),ctx);
+  vm.runInContext(app.match(/^const BACKUP_KDF_ITERATIONS = .*;$/m)[0] + '\n' + ['backupBase64','backupBytes','backupKey','validNewBackupPassword','encryptBackup','decodeBackup'].map(fn).join('\n'),ctx);
   const plain = JSON.stringify({format:'university-notes-backup',version:1,state:{notes:['پښتو note']}});
-  const password = 'test-password-12345';
+  const password = 'test-1234567';
+  for (const p of ['1234','123456789012','پښتو']) assert.equal(ctx.validNewBackupPassword(p),true);
+  for (const p of ['','123','1234567890123']) { assert.equal(ctx.validNewBackupPassword(p),false); await assert.rejects(ctx.encryptBackup(plain,p)); }
+  const short = await ctx.encryptBackup(plain,'aB7!');
+  assert.deepEqual(await ctx.decodeBackup(short,'aB7!'),JSON.parse(plain));
   const encrypted = await ctx.encryptBackup(plain,password);
   assert.equal(encrypted.includes('پښتو note'),false);
   assert.deepEqual(await ctx.decodeBackup(encrypted,password),JSON.parse(plain));
