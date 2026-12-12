@@ -8,7 +8,8 @@ const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(
 const app = scripts.find(s => s.includes('function evaluateExpression'));
 assert.ok(app, 'Main script missing');
 function fn(name) {
-  const start = app.indexOf('function ' + name + '(');
+  let start = app.indexOf('function ' + name + '(');
+  if (start >= 6 && app.slice(start - 6, start) === 'async ') start -= 6;
   assert.ok(start >= 0, 'Missing function ' + name);
   const end = app.indexOf('\n}', start);
   // Some helpers are one-line declarations.
