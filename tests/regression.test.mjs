@@ -52,3 +52,19 @@ test('storage failure restores the last saved record', () => {
   assert.equal(ctx.saveData(),false);
   assert.equal(ctx.subjects.length,0);
 });
+
+test('encrypted backups authenticate the password and reject tampering', async () => {
+  const { webcrypto } = await import('node:crypto');
+  const ctx = vm.createContext({crypto:webcrypto,TextEncoder,TextDecoder,Blob,Uint8Array,btoa,atob,BACKUP_LIMIT:8*1024*1024,validateBackup:JSON.parse});
+  vm.runInContext(app.match(/^const BACKUP_KDF_ITERATIONS = .*;$/m)[0] + '\n' + ['backupBase64','backupBytes','backupKey','encryptBackup','decodeBackup'].map(fn).join('\n'),ctx);
+  const plain = JSON.stringify({format:'university-notes-backup',version:1,state:{notes:['پښتو note']}});
+  const password = 'test-password-12345';
+  const encrypted = await ctx.encryptBackup(plain,password);
+  assert.equal(encrypted.includes('پښتو note'),false);
+  assert.deepEqual(await ctx.decodeBackup(encrypted,password),JSON.parse(plain));
+  assert.deepEqual(await ctx.decodeBackup(plain,''),JSON.parse(plain));
+  await assert.rejects(ctx.decodeBackup(encrypted,'incorrect-password'));
+  const changed = JSON.parse(encrypted);
+  changed.data = (changed.data[0] === 'A' ? 'B' : 'A') + changed.data.slice(1);
+  await assert.rejects(ctx.decodeBackup(JSON.stringify(changed),password));
+});
