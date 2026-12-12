@@ -23,7 +23,7 @@ GitHub Actions builds with Capacitor 8.5.3, Java 21, Android SDK 36 and Gradle 8
 
 ## User data and backup
 
-Existing local storage keys and the Capacitor localhost origin must remain compatible with installed versions. A subject cannot be deleted while it contains active or trashed notes; restore and move notes first. Backups are JSON v1 (plain) or v2 (optional authenticated encryption). Encrypted export requires a matching password of at least 12 characters. Keep the password separately; there is no recovery service. The 8 MiB file limit also applies to encrypted exports, so their effective plaintext limit is smaller. PDFs, scans, audio and classmate contacts are not included in the current backup; export individual files where supported. Do not uninstall or clear storage before verifying independent copies.
+Existing local storage keys and the Capacitor localhost origin must remain compatible with installed versions. A subject cannot be deleted while it contains active or trashed notes; restore and move notes first. Backups are JSON v1 (plain) or v2 (optional authenticated encryption). Encrypted export requires a matching password of 4–12 characters. Prefer 10–12 unpredictable characters; short passwords are easier to guess offline. Existing encrypted files with longer passwords remain restorable. Keep the password separately; there is no recovery service. The 8 MiB file limit also applies to encrypted exports, so their effective plaintext limit is smaller. PDFs, scans, audio and classmate contacts are not included in the current backup; export individual files where supported. Do not uninstall or clear storage before verifying independent copies.
 
 ## Release checklist
 
