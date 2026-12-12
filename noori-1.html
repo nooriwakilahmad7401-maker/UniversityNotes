@@ -3677,7 +3677,7 @@ function renderSettings() {
         'backup-desc': ['مضمونونه، نوټونه، نمرې، حاضري، مهالوېشونه، د حساب تاریخچه او امتحانونه په JSON فایل کې وساتئ. فایل عادي JSON دی، مګر په اختیاري پټنوم یې کوډولای شئ؛ خوندي یې وساتئ. غږیز ریکارډونه، PDF فایلونه او د همصنفیانو شمېرې پکې نشته؛ چې ممکن وي جلا یې وساتئ.','مضمون‌ها، یادداشت‌ها، نمرات، حاضری، تقسیم اوقات، تاریخچۀ حساب و امتحان‌ها را در فایل JSON ذخیره کنید. فایل JSON عادی است مگر رمزگذاری اختیاری را انتخاب کنید؛ آن را محفوظ نگه دارید. صدا، PDF و شماره‌های هم‌صنفی‌ها شامل نیستند؛ در صورت امکان جدا ذخیره کنید.','Save subjects, notes, grades, attendance, timetables, calculator history and exam plans to a JSON file. It is not encrypted. Keep it safe. Voice recordings, PDFs and classmate contacts are excluded; save separate copies where available.'],
         'backup-password-label': ['اختیاري پټنوم','رمز اختیاری','Optional password'],
         'backup-password-confirm-label': ['د صادرولو لپاره پټنوم بیا ولیکئ','برای صدور رمز را تکرار کنید','Repeat password for export'],
-        'backup-password-hint': ['د کوډ شوي بیک‌اپ لپاره لږ تر لږه ۱۲ توري ولیکئ؛ د راوستلو لپاره یوازې لومړی پټنوم وکاروئ. که دواړه تش وي، عادي بیک‌اپ جوړېږي. ورک شوی پټنوم بېرته نه موندل کېږي.','برای پشتیبان رمزگذاری‌شده حداقل ۱۲ نویسه وارد کنید؛ برای بازیابی فقط رمز اول لازم است. اگر هر دو خالی باشند، پشتیبان عادی ساخته می‌شود. رمز گمشده قابل بازیابی نیست.','Use at least 12 characters for encrypted export. For restore, enter only the first password. Leave both blank for plain export. Lost passwords cannot be recovered.'],
+        'backup-password-hint': ['د نوي کوډ شوي بیک‌اپ لپاره له ۴ تر ۱۲ تورو پټنوم ولیکئ؛ اوږد او نااټکلېدونکی پټنوم غوره دی.  د راوستلو لپاره یوازې لومړی پټنوم وکاروئ. که دواړه تش وي، عادي بیک‌اپ جوړېږي. ورک شوی پټنوم بېرته نه موندل کېږي.','برای پشتیبان رمزگذاری‌شدۀ جدید رمز ۴ تا ۱۲ نویسه وارد کنید؛ رمز طولانی و غیرقابل حدس بهتر است.  برای بازیابی فقط رمز اول لازم است. اگر هر دو خالی باشند، پشتیبان عادی ساخته می‌شود. رمز گمشده قابل بازیابی نیست.','Use 4–12 characters for new encrypted backups. A longer, unpredictable password is safer. For restore, enter only the first password. Leave both blank for plain export. Lost passwords cannot be recovered.'],
         'backup-export': ['بیک‌اپ خوندي کول','ذخیرۀ پشتیبان','Save backup'],
         'backup-import': ['بیک‌اپ ټاکل','انتخاب پشتیبان','Choose backup'],
         'backup-restore': ['معلومات بېرته راوستل','بازیابی معلومات','Restore data'],
@@ -3841,8 +3841,12 @@ async function backupKey(password, salt) {
     const material = await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
     return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:BACKUP_KDF_ITERATIONS,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
+function validNewBackupPassword(password) {
+    const length = typeof password === 'string' ? Array.from(password).length : 0;
+    return length >= 4 && length <= 12;
+}
 async function encryptBackup(text,password) {
-    if (password.length < 12 || password.length > 256) throw Error('Invalid password length');
+    if (!validNewBackupPassword(password)) throw Error('Invalid password length');
     const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
     const key=await backupKey(password,salt);
     const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text));
@@ -3867,8 +3871,8 @@ async function exportBackup() {
     backupBusy = true; renderSettings();
     try {
         const password=byId('backup-password').value, repeated=byId('backup-password-confirm').value;
-        if ((password || repeated) && (password !== repeated || password.length < 12)) {
-            alert(uiText('پټنومونه باید یو شان او لږ تر لږه ۱۲ توري وي.','رمزها باید یکسان و حداقل ۱۲ نویسه باشند.','Passwords must match and have at least 12 characters.'));return;
+        if ((password || repeated) && (password !== repeated || !validNewBackupPassword(password))) {
+            alert(uiText('پټنومونه باید یو شان او له ۴ تر ۱۲ تورو پورې وي.','رمزها باید یکسان و بین ۴ تا ۱۲ نویسه باشند.','Passwords must match and contain 4–12 characters.'));return;
         }
         const plain = JSON.stringify(backupDocument());
         const data = password ? await encryptBackup(plain,password) : plain;
