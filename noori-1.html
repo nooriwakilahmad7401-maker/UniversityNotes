@@ -1349,6 +1349,7 @@
         </section></div>
     <div id="page-settings-backup" class="page settings-page settings-detail"><div class="settings-heading"><button class="btn-icon settings-back" onclick="handleAppBack()" id="settings-back-backup"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="settings-detail-title-backup"></h2></div><section class="settings-card">
             <h3 id="backup-title"></h3><p class="settings-hint" id="backup-desc"></p>
+            <label for="backup-password" id="backup-password-label"></label><input type="password" id="backup-password" autocomplete="off" maxlength="256" dir="auto"><label for="backup-password-confirm" id="backup-password-confirm-label"></label><input type="password" id="backup-password-confirm" autocomplete="off" maxlength="256" dir="auto"><p class="settings-hint" id="backup-password-hint"></p>
             <div class="settings-actions"><button class="settings-button" id="backup-export" onclick="exportBackup()"></button><button class="settings-button secondary" id="backup-import" onclick="chooseBackup()"></button></div>
             <input type="file" id="backup-file" accept=".json,application/json" hidden onchange="readBackupFile(this)">
             <div id="backup-preview" hidden><p id="backup-preview-summary"></p><p class="settings-hint" id="backup-replace-warning"></p><div class="settings-actions"><button class="settings-button" id="backup-restore" onclick="restoreBackup()"></button><button class="settings-button secondary" id="backup-cancel" onclick="cancelBackupPreview()"></button></div></div>
@@ -2032,7 +2033,7 @@ function saveData(failureMessage) {
         return false;
     }
     // A rendering failure must never be reported as a failed disk write.
-    renderAll();
+    try { renderAll(); } catch (error) { console.error('Saved, but screen refresh failed', error); }
     return true;
 }
 
@@ -3674,6 +3675,9 @@ function renderSettings() {
         'security-lock-now': ['اوس قلف کول','همین حالا قفل شود','Lock now'],
         'backup-title': ['بیک‌اپ او بېرته راوستل','پشتیبان و بازیابی','Backup and restore'],
         'backup-desc': ['مضمونونه، نوټونه، نمرې، حاضري، مهالوېشونه، د حساب تاریخچه او امتحانونه په JSON فایل کې وساتئ. فایل پټنوم نه لري؛ خوندي یې وساتئ. غږیز ریکارډونه، PDF فایلونه او د همصنفیانو شمېرې پکې نشته؛ چې ممکن وي جلا یې وساتئ.','مضمون‌ها، یادداشت‌ها، نمرات، حاضری، تقسیم اوقات، تاریخچۀ حساب و امتحان‌ها را در فایل JSON ذخیره کنید. فایل رمز ندارد؛ آن را محفوظ نگه دارید. صدا، PDF و شماره‌های هم‌صنفی‌ها شامل نیستند؛ در صورت امکان جدا ذخیره کنید.','Save subjects, notes, grades, attendance, timetables, calculator history and exam plans to a JSON file. It is not encrypted. Keep it safe. Voice recordings, PDFs and classmate contacts are excluded; save separate copies where available.'],
+        'backup-password-label': ['اختیاري پټنوم','رمز اختیاری','Optional password'],
+        'backup-password-confirm-label': ['د صادرولو لپاره پټنوم بیا ولیکئ','برای صدور رمز را تکرار کنید','Repeat password for export'],
+        'backup-password-hint': ['د کوډ شوي بیک‌اپ لپاره لږ تر لږه ۱۲ توري ولیکئ؛ د راوستلو لپاره یوازې لومړی پټنوم وکاروئ. که دواړه تش وي، عادي بیک‌اپ جوړېږي. ورک شوی پټنوم بېرته نه موندل کېږي.','برای پشتیبان رمزگذاری‌شده حداقل ۱۲ نویسه وارد کنید؛ برای بازیابی فقط رمز اول لازم است. اگر هر دو خالی باشند، پشتیبان عادی ساخته می‌شود. رمز گمشده قابل بازیابی نیست.','Use at least 12 characters for encrypted export. For restore, enter only the first password. Leave both blank for plain export. Lost passwords cannot be recovered.'],
         'backup-export': ['بیک‌اپ خوندي کول','ذخیرۀ پشتیبان','Save backup'],
         'backup-import': ['بیک‌اپ ټاکل','انتخاب پشتیبان','Choose backup'],
         'backup-restore': ['معلومات بېرته راوستل','بازیابی معلومات','Restore data'],
@@ -3821,11 +3825,53 @@ function validateBackup(text) {
     // Copy only known fields: imported text is rendered as text, never executable markup.
     return {state:{version:6,subjects:sanitizeSubjects(s.subjects),notes:sanitizeNotes(s.notes),calc:sanitizeCalcHistory(s.calc),schedule:sanitizeSchedule(schedule),exams:s.exams === undefined ? undefined : sanitizeExams(s.exams)},preferences:{language:p.language,theme:p.theme}};
 }
+// Password-based authenticated encryption. The password is never stored.
+const BACKUP_KDF_ITERATIONS = 600000;
+function backupBase64(bytes) {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
+    return btoa(binary);
+}
+function backupBytes(value) {
+    if (typeof value !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) throw Error('Invalid encoding');
+    return Uint8Array.from(atob(value), ch => ch.charCodeAt(0));
+}
+async function backupKey(password, salt) {
+    if (!globalThis.crypto?.subtle) throw Error('Encryption unavailable');
+    const material = await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:BACKUP_KDF_ITERATIONS,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function encryptBackup(text,password) {
+    if (password.length < 12 || password.length > 256) throw Error('Invalid password length');
+    const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+    const key=await backupKey(password,salt);
+    const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text));
+    return JSON.stringify({format:'university-notes-backup',version:2,kdf:'PBKDF2-SHA256',iterations:BACKUP_KDF_ITERATIONS,cipher:'AES-256-GCM',salt:backupBase64(salt),iv:backupBase64(iv),data:backupBase64(new Uint8Array(ciphertext))});
+}
+async function decodeBackup(text,password) {
+    if (typeof text !== 'string' || new Blob([text]).size > BACKUP_LIMIT) throw Error('Invalid backup size');
+    const envelope=JSON.parse(text.replace(/^\uFEFF/,''));
+    if (envelope?.format !== 'university-notes-backup' || envelope.version !== 2) return validateBackup(text);
+    if (!password || password.length > 256 || envelope.kdf !== 'PBKDF2-SHA256' || envelope.iterations !== BACKUP_KDF_ITERATIONS || envelope.cipher !== 'AES-256-GCM') throw Error('Invalid encrypted backup');
+    const salt=backupBytes(envelope.salt),iv=backupBytes(envelope.iv),data=backupBytes(envelope.data);
+    if(salt.length!==16||iv.length!==12||data.length<16) throw Error('Invalid encryption metadata');
+    const key=await backupKey(password,salt);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);
+    return validateBackup(new TextDecoder('utf-8',{fatal:true}).decode(plain));
+}
+function clearBackupPasswords(){
+    byId('backup-password').value='';byId('backup-password-confirm').value='';
+}
 async function exportBackup() {
     if (backupBusy) return;
     backupBusy = true; renderSettings();
     try {
-        const data = JSON.stringify(backupDocument());
+        const password=byId('backup-password').value, repeated=byId('backup-password-confirm').value;
+        if ((password || repeated) && (password !== repeated || password.length < 12)) {
+            alert(uiText('پټنومونه باید یو شان او لږ تر لږه ۱۲ توري وي.','رمزها باید یکسان و حداقل ۱۲ نویسه باشند.','Passwords must match and have at least 12 characters.'));return;
+        }
+        const plain = JSON.stringify(backupDocument());
+        const data = password ? await encryptBackup(plain,password) : plain;
         const blob = new Blob([data],{type:'application/json'});
         if (blob.size > BACKUP_LIMIT) throw new Error('SIZE');
         const fileName = 'University-Notes-Backup-' + new Date().toISOString().slice(0,10) + '.json';
@@ -3840,10 +3886,10 @@ async function exportBackup() {
             showStatus(uiText('د بیک‌اپ دانلود پیل شو.','دانلود پشتیبان آغاز شد.','Backup download started.'));
         }
     } catch (err) { backupError(); }
-    finally { backupBusy=false;renderSettings(); }
+    finally { clearBackupPasswords();backupBusy=false;renderSettings(); }
 }
 function backupError() {
-    alert(uiText('بیک‌اپ بشپړ نه شو. د University Notes سم JSON فایل (تر ۸ MB)، تش ځای او د Android نوې نسخه وګورئ. اوسني معلومات نه دي بدل شوي.','پشتیبان کامل نشد. فایل JSON درست University Notes (تا ۸ MB)، فضای خالی و نسخۀ جدید Android را بررسی کنید. معلومات فعلی تغییر نکرد.','Backup could not be completed. Check the University Notes JSON file (up to 8 MB), free storage and updated Android app. Your current data was not changed.'));
+    alert(uiText('بیک‌اپ بشپړ نه شو. پټنوم (که کوډ شوی وي)، د University Notes سم JSON فایل (تر ۸ MB)، تش ځای او د Android نوې نسخه وګورئ. اوسني معلومات نه دي بدل شوي.','پشتیبان کامل نشد. رمز (در صورت رمزگذاری)، فایل JSON درست University Notes (تا ۸ MB)، فضای خالی و نسخۀ جدید Android را بررسی کنید. معلومات فعلی تغییر نکرد.','Backup could not be completed. Check the password (for encrypted files), University Notes JSON file (up to 8 MB), free storage and updated Android app. Your current data was not changed.'));
 }
 async function chooseBackup() {
     if (backupBusy) return;
@@ -3853,9 +3899,9 @@ async function chooseBackup() {
     try {
         if (!universityNative) throw new Error('BRIDGE');
         const result = await universityNative.openBackup();
-        if (!result.cancelled) pendingBackup=validateBackup(result.data);
+        if (!result.cancelled) pendingBackup=await decodeBackup(result.data,byId('backup-password').value);
     } catch (err) { backupError(); }
-    finally { backupBusy=false;renderSettings(); }
+    finally { clearBackupPasswords();backupBusy=false;renderSettings(); }
 }
 async function readBackupFile(input) {
     if (backupBusy || !input.files.length) return;
@@ -3863,9 +3909,9 @@ async function readBackupFile(input) {
     try {
         const file=input.files[0];
         if(file.size > BACKUP_LIMIT) throw new Error('SIZE');
-        pendingBackup=validateBackup(await file.text());
+        pendingBackup=await decodeBackup(await file.text(),byId('backup-password').value);
     } catch(err) { backupError(); }
-    finally { input.value='';backupBusy=false;renderSettings(); }
+    finally { input.value='';clearBackupPasswords();backupBusy=false;renderSettings(); }
 }
 function cancelBackupPreview() { pendingBackup=null;document.getElementById('backup-file').value='';renderSettings(); }
 function restoreBackup() {
