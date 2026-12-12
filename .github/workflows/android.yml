@@ -3,7 +3,10 @@ name: University Notes Android
 on:
   push:
     branches: [main]
-    paths: ['noori-1.html', 'wakil.html', '.github/workflows/android.yml', 'privacy-policy.html', 'app-icon.png']
+    paths: ['noori-1.html', 'wakil.html', '.github/workflows/android.yml', 'privacy-policy.html', 'app-icon.png', 'tests/**']
+  pull_request:
+    branches: [main]
+    paths: ['noori-1.html', 'tests/**', '.github/workflows/android.yml', 'privacy-policy.html', 'app-icon.png']
   workflow_dispatch:
     inputs:
       html_file:
@@ -48,6 +51,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Run JavaScript regression tests
+        run: node --test tests/regression.test.mjs
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -2183,7 +2189,7 @@ jobs:
           name: University-Notes-Android-${{ github.run_number }}
           path: ${{ env.WORK_DIR }}/deliverables/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
       - name: Upload lint report
         if: always()
@@ -2192,7 +2198,7 @@ jobs:
           name: University-Notes-Lint-${{ github.run_number }}
           path: ${{ env.WORK_DIR }}/android/app/build/reports/lint-results-release.*
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
 
       - name: Remove temporary upload key
         if: always()
