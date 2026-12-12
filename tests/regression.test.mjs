@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../noori-1.html', import.meta.url), 'utf8');
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+const app = scripts.find(s => s.includes('function evaluateExpression'));
+assert.ok(app, 'Main script missing');
+function fn(name) {
+  const start = app.indexOf('function ' + name + '(');
+  assert.ok(start >= 0, 'Missing function ' + name);
+  const end = app.indexOf('\n}', start);
+  // Some helpers are one-line declarations.
+  const line = app.slice(start, app.indexOf('\n', start));
+  return line.trimEnd().endsWith('}') ? line : app.slice(start, end + 2);
+}
+test('all inline scripts parse', () => {
+  for (const script of scripts) new vm.Script(script);
+});
+test('calculator handles precedence, percentages and invalid input', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(['normalizeCalcSymbols','tokenizeExpression','applyCalcFunction','evaluateExpression'].map(fn).join('\n'), ctx);
+  for (const [input, expected] of [['2+3*4',14],['(2+3)*4',20],['200+10%',220],['2^3^2',512],['0/2',0]]) {
+    assert.equal(ctx.evaluateExpression(input), expected);
+  }
+  for (const input of ['0/0','1/0','2+','1+alert(1)']) assert.throws(() => ctx.evaluateExpression(input));
+});
+test('subject deletion preserves active and trashed notes', () => {
+  let saves = 0, warnings = 0;
+  const ctx = vm.createContext({subjects:[{id:1,title:'Math'},{id:2,title:'Empty'}],notes:[{id:3,subjectId:1,isTrash:false},{id:4,subjectId:1,isTrash:true}],currentLang:'en',t:()=>({confirmDeleteSubject:'Delete?'}),uiText:(a,b,c)=>c,alert:()=>warnings++,confirm:()=>true,saveData:()=>saves++});
+  vm.runInContext(fn('deleteSubject'),ctx);
+  ctx.deleteSubject(1);
+  assert.equal(ctx.notes.length,2);
+  assert.equal(ctx.subjects.length,2);
+  assert.equal(saves,0);
+  assert.equal(warnings,1);
+  ctx.deleteSubject(2);
+  assert.equal(ctx.subjects.length,1);
+  assert.equal(saves,1);
+});
+test('timetable validation rejects invalid times', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(['validLessonTime','validScheduleRange'].map(fn).join('\n'),ctx);
+  assert.equal(ctx.validScheduleRange('08:00','09:00'),true);
+  for (const [a,b] of [['08:00','08:00'],['09:00','08:00'],['25:00','26:00'],['','09:00']]) assert.equal(ctx.validScheduleRange(a,b),false);
+});
+test('storage failure restores the last saved record', () => {
+  const original = {version:6,subjects:[],notes:[],calc:[],schedule:{},exams:[]};
+  const ctx = vm.createContext({subjects:[{id:1}],notes:[],calcHistory:[],scheduleData:{},exams:[],lastSavedSnapshot:JSON.stringify(original),ATOMIC_STORAGE_KEY:'state',localStorage:{setItem(){throw Error('quota')}},renderAll(){},alert(){},uiText:(a,b,c)=>c});
+  vm.runInContext(['stateSnapshot','saveData'].map(fn).join('\n'),ctx);
+  assert.equal(ctx.saveData(),false);
+  assert.equal(ctx.subjects.length,0);
+});
