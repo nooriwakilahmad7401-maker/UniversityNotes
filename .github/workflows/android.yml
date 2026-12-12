@@ -533,7 +533,7 @@ jobs:
                   String data=call.getString("data", "");
                   if(data.isEmpty() || data.length()>MAX_BACKUP_BYTES || data.getBytes(StandardCharsets.UTF_8).length>MAX_BACKUP_BYTES) {call.reject("Invalid backup size");return;}
                   try { org.json.JSONObject json=new org.json.JSONObject(data);
-                      if (!"university-notes-backup".equals(json.optString("format")) || json.optInt("version")!=1) {call.reject("Invalid backup");return;}
+                      if (!"university-notes-backup".equals(json.optString("format")) || (json.optInt("version")!=1 && json.optInt("version")!=2)) {call.reject("Invalid backup");return;}
                   } catch(Exception error) {call.reject("Invalid backup");return;}
                   if(!backupActive.compareAndSet(false,true)) {call.reject("Another backup is active");return;}
                   String name=call.getString("fileName","University-Notes-Backup.json").replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]","_");
