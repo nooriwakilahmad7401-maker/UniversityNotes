@@ -1227,6 +1227,14 @@ jobs:
                   sourceCompatibility JavaVersion.VERSION_21
                   targetCompatibility JavaVersion.VERSION_21
               }
+              buildTypes {
+                  debug {
+                      applicationIdSuffix '.test'
+                      versionNameSuffix '-test'
+                      resValue 'string', 'app_name', 'University Notes Test'
+                      resValue 'string', 'title_activity_main', 'University Notes Test'
+                  }
+              }
           }
           if (System.getenv('SIGN_RELEASE') == 'true') {
               android {
@@ -2103,7 +2111,7 @@ jobs:
           reader.set('{' + android_ns + '}process', ':pdf_reader')
           provider = ET.SubElement(application, 'provider')
           provider.set('{' + android_ns + '}name', '.PdfShareProvider')
-          provider.set('{' + android_ns + '}authorities', 'com.noori.universitynotes.pdf.share')
+          provider.set('{' + android_ns + '}authorities', '${applicationId}.pdf.share')
           provider.set('{' + android_ns + '}exported', 'false')
           provider.set('{' + android_ns + '}grantUriPermissions', 'true')
           provider.set('{' + android_ns + '}process', ':pdf_share')
@@ -2174,6 +2182,25 @@ jobs:
                   if len(features) != 1 or features[0].get(android + 'required') != 'false':
                       raise SystemExit(f'{name} must be optional in {manifest}')
           PYCHECKMANIFEST
+          # Ensure the test APK installs alongside production, with distinct provider authorities.
+          python3 - <<'PYCHECKIDENTITY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          ns = '{http://schemas.android.com/apk/res/android}'
+          for variant, package in [('debug', 'com.noori.universitynotes.test'), ('release', 'com.noori.universitynotes')]:
+              manifests = sorted(Path('app/build/intermediates/merged_manifests/' + variant).rglob('AndroidManifest.xml'))
+              if not manifests:
+                  raise SystemExit('Missing merged manifest for ' + variant)
+              for manifest in manifests:
+                  root = ET.parse(manifest).getroot()
+                  if root.get('package') != package:
+                      raise SystemExit('Unexpected package in ' + str(manifest))
+                  authorities = [p.get(ns + 'authorities') for p in root.findall('./application/provider')]
+                  if package + '.pdf.share' not in authorities:
+                      raise SystemExit('Incorrect PDF provider in ' + str(manifest))
+                  if package + '.fileprovider' not in authorities:
+                      raise SystemExit('Incorrect Capacitor provider in ' + str(manifest))
+          PYCHECKIDENTITY
           mkdir -p "$WORK_DIR/deliverables"
           cp app/build/outputs/apk/debug/app-debug.apk "$WORK_DIR/deliverables/University-Notes-TEST-ONLY.apk"
           if [ "$SIGN_RELEASE" = 'true' ]; then
