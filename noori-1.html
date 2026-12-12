@@ -1644,7 +1644,7 @@ const translations = {
         msgNoteRequired: "مهرباني وکړئ د نوټ منځپانګه ولیکئ.",
         msgNoSubject: "مهرباني وکړئ لومړی لږ تر لږه یو مضمون جوړ کړئ!",
         msgNoNotesForPdf: "په دې مضمون کې تر اوسه هیڅ نوټ نشته!",
-        confirmDeleteSubject: "دا مضمون او ټول نوټونه یې د تل لپاره پاک شي؟",
+        confirmDeleteSubject: "دا تش مضمون د تل لپاره پاک شي؟",
         confirmDeleteNote: "دا نوټ د تل لپاره پاک شي؟",
         confirmEmptyTrash: "ټول نوټونه په سطل کثافاتو کې د تل لپاره پاک شي؟",
         aboutText: `<p>زه <b>Wakil Ahmad Noori</b> يم، په بست پوهنتون کی د BCS يعنی د کمپیوټر ساینس پوهنځی زده‌کوونکی يم او د پروګرام جوړونې، ویب ډیزاین او نوي تکنالوژۍ له زده‌کړې سره ځانګړې علاقه لرم.</p><p>ما دا اپلیکیشن د دې لپاره جوړ کړی چې د پوهنتون درسونه، مهم تعریفونه، خلاصې او یادښتونه په منظم ډول ولیکئ او هر وخت یې په اسانۍ پیدا کړئ.</p><p>د دې اپلیکیشن یوه مهمه موخه د نوټونو لپاره ښه او اسانه چاپیریال برابرول دي، ځکه زده‌کوونکي باید وکولای شي خپل درسونه په خپله خوښه، په پښتو، دري، انګلیسی یا ګډه ژبه ولیکي.</p><p>زما هدف دا دی چې د کمپیوټر ساینس په برخه کې خپل مهارتونه ورځ تر بلې پیاوړي کړم او داسې ګټورې پروژې جوړې کړم چې په زده‌کړه او عملي ژوند کې ترې استفاده وشي.</p>`
@@ -1701,7 +1701,7 @@ const translations = {
         msgNoteRequired: "لطفاً محتوای یادداشت را وارد کنید.",
         msgNoSubject: "لطفاً ابتدا حداقل یک مضمون ایجاد کنید!",
         msgNoNotesForPdf: "در این مضمون تا هنوز یادداشتی وجود ندارد!",
-        confirmDeleteSubject: "این مضمون و تمام یادداشت‌های آن برای همیشه حذف شوند؟",
+        confirmDeleteSubject: "این مضمون خالی برای همیشه حذف شود؟",
         confirmDeleteNote: "این یادداشت برای همیشه حذف شود؟",
         confirmEmptyTrash: "تمام یادداشت‌های سطل زباله برای همیشه حذف شوند؟",
         aboutText: `<p>من <b>Wakil Ahmad Noori</b> هستم، محصل پوهنځی کمپیوتر ساینس (BCS) در پوهنتون بست. علاقه خاصی به برنامه‌نویسی، دیزاین ویب و تکنالوژی‌های جدید دارم.</p><p>من این اپلیکیشن را ساختم تا محصلین بتوانند درس‌ها، خلاصه‌ها و یادداشت‌های پوهنتون خود را به شکل منظم ثبت نموده و به راحتی دسترسی داشته باشند.</p><p>هدف اصلی ارائه فضای منظم برای یادداشت‌ها به زبان‌های پشتو، دری و انگلیسی می‌باشد.</p>`
@@ -1758,7 +1758,7 @@ const translations = {
         msgNoteRequired: "Please enter note content.",
         msgNoSubject: "Please add at least one subject first!",
         msgNoNotesForPdf: "No notes available for this subject!",
-        confirmDeleteSubject: "Delete this subject and all of its notes permanently?",
+        confirmDeleteSubject: "Permanently delete this empty subject?",
         confirmDeleteNote: "Delete this note permanently?",
         confirmEmptyTrash: "Permanently delete all notes in the trash?",
         aboutText: `<p>I am <b>Wakil Ahmad Noori</b>, a Computer Science (BCS) student at Bost University. I am passionate about programming, web design, and technology.</p><p>I built this application to help university students write, save, and easily locate their lecture notes and summaries anytime.</p><p>A core objective of this app is to provide a clean and seamless interface for notes in Pashto, Dari, English, or mixed languages.</p>`
@@ -2021,8 +2021,6 @@ function saveData(failureMessage) {
         lastSavedSnapshot = next;
         // Remove obsolete copies only after the complete new record is committed.
         try { [STORAGE_KEYS.subjects, STORAGE_KEYS.notes, STORAGE_KEYS.calc, STORAGE_KEYS.schedule].forEach(key => localStorage.removeItem(key)); } catch (cleanupError) { /* committed record remains authoritative */ }
-        renderAll();
-        return true;
     } catch (error) {
         const restored = JSON.parse(lastSavedSnapshot);
         subjects = restored.subjects; notes = restored.notes;
@@ -2033,6 +2031,9 @@ function saveData(failureMessage) {
             'Not saved. Check available device storage; your text is still in the form.'));
         return false;
     }
+    // A rendering failure must never be reported as a failed disk write.
+    renderAll();
+    return true;
 }
 
 
@@ -2104,8 +2105,10 @@ function renderSubjectLists(activeNotes) {
     const scoreLabel = currentLang === 'en' ? 'Score' : 'نمره';
 
     let html = '';
+    const counts = new Map();
+    activeNotes.forEach(n => counts.set(n.subjectId, (counts.get(n.subjectId) || 0) + 1));
     subjects.forEach(function (sub) {
-        const count = activeNotes.filter(function (n) { return n.subjectId === sub.id; }).length;
+        const count = counts.get(sub.id) || 0;
         html += `
             <div class="card-item" onclick="filterNotesBySubject(${sub.id})">
                 <div class="card-info">
@@ -2511,10 +2514,15 @@ function saveSubject() {
     closeModals(true);
 }
 
-/** Deletes a subject together with all of its notes (with confirmation). */
+/** Protect both active and trashed notes from cascading deletion. */
 function deleteSubject(id) {
     const sub = subjects.find(function (s) { return s.id === id; });
     const noteCount = notes.filter(function (n) { return n.subjectId === id; }).length;
+    if (!sub) return;
+    if (noteCount) {
+        alert(uiText('دا مضمون نوټونه لري. لومړی نوټونه بل مضمون ته انتقال کړئ؛ د ترش نوټونه لومړی بېرته راولئ.','این مضمون یادداشت دارد. ابتدا یادداشت‌ها را به مضمون دیگر منتقل کنید؛ موارد زباله‌دان را نخست بازیابی کنید.','This subject contains notes. Move them to another subject first; restore trashed notes before moving them.'));
+        return;
+    }
     const message = t().confirmDeleteSubject + '\n\n' +
         (sub ? sub.title : '') + ' — ' + noteCount + ' ' +
         (currentLang === 'en' ? 'notes' : 'نوټونه');
@@ -2522,7 +2530,6 @@ function deleteSubject(id) {
     if (!confirm(message)) return;
 
     subjects = subjects.filter(function (s) { return s.id !== id; });
-    notes = notes.filter(function (n) { return n.subjectId !== id; });
     saveData();
 }
 
@@ -2562,7 +2569,7 @@ function openNoteModal(editId) {
 
     const editingNote = editId ? notes.find(note => note.id === editId && !note.isTrash) : null;
     if (editId && !editingNote) return;
-    noteSubjectContextId = editingNote ? editingNote.subjectId : selectedSubjectFilter;
+    noteSubjectContextId = editingNote ? null : selectedSubjectFilter;
     if (!subjects.some(subject => subject.id === noteSubjectContextId)) noteSubjectContextId = null;
     const select = document.getElementById('note-subject-select');
     select.hidden = noteSubjectContextId != null;
