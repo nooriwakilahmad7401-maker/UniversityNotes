@@ -20,8 +20,8 @@ test('all inline scripts parse', () => {
 });
 test('calculator handles precedence, percentages and invalid input', () => {
   const ctx = vm.createContext({});
-  vm.runInContext(['normalizeCalcSymbols','tokenizeExpression','applyCalcFunction','evaluateExpression'].map(fn).join('\n'), ctx);
-  for (const [input, expected] of [['2+3*4',14],['(2+3)*4',20],['200+10%',220],['2^3^2',512],['0/2',0]]) {
+  vm.runInContext(app.match(/^const CALC_FUNCTIONS = .*;$/m)[0] + '\n' + ['normalizeCalcSymbols','tokenizeExpression','applyCalcFunction','evaluateExpression'].map(fn).join('\n'), ctx);
+  for (const [input, expected] of [['2+3*4',14],['(2+3)*4',20],['200+10%',220],['2^3^2',512],['0/2',0],['sqrt(81)',9],['۲+۳',5]]) {
     assert.equal(ctx.evaluateExpression(input), expected);
   }
   for (const input of ['0/0','1/0','2+','1+alert(1)']) assert.throws(() => ctx.evaluateExpression(input));
