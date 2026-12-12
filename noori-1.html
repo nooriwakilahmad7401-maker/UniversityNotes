@@ -1349,6 +1349,7 @@
         </section></div>
     <div id="page-settings-backup" class="page settings-page settings-detail"><div class="settings-heading"><button class="btn-icon settings-back" onclick="handleAppBack()" id="settings-back-backup"><svg aria-hidden="true" class="" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><h2 id="settings-detail-title-backup"></h2></div><section class="settings-card">
             <h3 id="backup-title"></h3><p class="settings-hint" id="backup-desc"></p>
+            <label for="backup-password" id="backup-password-label"></label><input type="password" id="backup-password" autocomplete="off" maxlength="256" dir="auto"><label for="backup-password-confirm" id="backup-password-confirm-label"></label><input type="password" id="backup-password-confirm" autocomplete="off" maxlength="256" dir="auto"><p class="settings-hint" id="backup-password-hint"></p>
             <div class="settings-actions"><button class="settings-button" id="backup-export" onclick="exportBackup()"></button><button class="settings-button secondary" id="backup-import" onclick="chooseBackup()"></button></div>
             <input type="file" id="backup-file" accept=".json,application/json" hidden onchange="readBackupFile(this)">
             <div id="backup-preview" hidden><p id="backup-preview-summary"></p><p class="settings-hint" id="backup-replace-warning"></p><div class="settings-actions"><button class="settings-button" id="backup-restore" onclick="restoreBackup()"></button><button class="settings-button secondary" id="backup-cancel" onclick="cancelBackupPreview()"></button></div></div>
@@ -1644,7 +1645,7 @@ const translations = {
         msgNoteRequired: "مهرباني وکړئ د نوټ منځپانګه ولیکئ.",
         msgNoSubject: "مهرباني وکړئ لومړی لږ تر لږه یو مضمون جوړ کړئ!",
         msgNoNotesForPdf: "په دې مضمون کې تر اوسه هیڅ نوټ نشته!",
-        confirmDeleteSubject: "دا مضمون او ټول نوټونه یې د تل لپاره پاک شي؟",
+        confirmDeleteSubject: "دا تش مضمون د تل لپاره پاک شي؟",
         confirmDeleteNote: "دا نوټ د تل لپاره پاک شي؟",
         confirmEmptyTrash: "ټول نوټونه په سطل کثافاتو کې د تل لپاره پاک شي؟",
         aboutText: `<p>زه <b>Wakil Ahmad Noori</b> يم، په بست پوهنتون کی د BCS يعنی د کمپیوټر ساینس پوهنځی زده‌کوونکی يم او د پروګرام جوړونې، ویب ډیزاین او نوي تکنالوژۍ له زده‌کړې سره ځانګړې علاقه لرم.</p><p>ما دا اپلیکیشن د دې لپاره جوړ کړی چې د پوهنتون درسونه، مهم تعریفونه، خلاصې او یادښتونه په منظم ډول ولیکئ او هر وخت یې په اسانۍ پیدا کړئ.</p><p>د دې اپلیکیشن یوه مهمه موخه د نوټونو لپاره ښه او اسانه چاپیریال برابرول دي، ځکه زده‌کوونکي باید وکولای شي خپل درسونه په خپله خوښه، په پښتو، دري، انګلیسی یا ګډه ژبه ولیکي.</p><p>زما هدف دا دی چې د کمپیوټر ساینس په برخه کې خپل مهارتونه ورځ تر بلې پیاوړي کړم او داسې ګټورې پروژې جوړې کړم چې په زده‌کړه او عملي ژوند کې ترې استفاده وشي.</p>`
@@ -1701,7 +1702,7 @@ const translations = {
         msgNoteRequired: "لطفاً محتوای یادداشت را وارد کنید.",
         msgNoSubject: "لطفاً ابتدا حداقل یک مضمون ایجاد کنید!",
         msgNoNotesForPdf: "در این مضمون تا هنوز یادداشتی وجود ندارد!",
-        confirmDeleteSubject: "این مضمون و تمام یادداشت‌های آن برای همیشه حذف شوند؟",
+        confirmDeleteSubject: "این مضمون خالی برای همیشه حذف شود؟",
         confirmDeleteNote: "این یادداشت برای همیشه حذف شود؟",
         confirmEmptyTrash: "تمام یادداشت‌های سطل زباله برای همیشه حذف شوند؟",
         aboutText: `<p>من <b>Wakil Ahmad Noori</b> هستم، محصل پوهنځی کمپیوتر ساینس (BCS) در پوهنتون بست. علاقه خاصی به برنامه‌نویسی، دیزاین ویب و تکنالوژی‌های جدید دارم.</p><p>من این اپلیکیشن را ساختم تا محصلین بتوانند درس‌ها، خلاصه‌ها و یادداشت‌های پوهنتون خود را به شکل منظم ثبت نموده و به راحتی دسترسی داشته باشند.</p><p>هدف اصلی ارائه فضای منظم برای یادداشت‌ها به زبان‌های پشتو، دری و انگلیسی می‌باشد.</p>`
@@ -1758,7 +1759,7 @@ const translations = {
         msgNoteRequired: "Please enter note content.",
         msgNoSubject: "Please add at least one subject first!",
         msgNoNotesForPdf: "No notes available for this subject!",
-        confirmDeleteSubject: "Delete this subject and all of its notes permanently?",
+        confirmDeleteSubject: "Permanently delete this empty subject?",
         confirmDeleteNote: "Delete this note permanently?",
         confirmEmptyTrash: "Permanently delete all notes in the trash?",
         aboutText: `<p>I am <b>Wakil Ahmad Noori</b>, a Computer Science (BCS) student at Bost University. I am passionate about programming, web design, and technology.</p><p>I built this application to help university students write, save, and easily locate their lecture notes and summaries anytime.</p><p>A core objective of this app is to provide a clean and seamless interface for notes in Pashto, Dari, English, or mixed languages.</p>`
@@ -2021,8 +2022,6 @@ function saveData(failureMessage) {
         lastSavedSnapshot = next;
         // Remove obsolete copies only after the complete new record is committed.
         try { [STORAGE_KEYS.subjects, STORAGE_KEYS.notes, STORAGE_KEYS.calc, STORAGE_KEYS.schedule].forEach(key => localStorage.removeItem(key)); } catch (cleanupError) { /* committed record remains authoritative */ }
-        renderAll();
-        return true;
     } catch (error) {
         const restored = JSON.parse(lastSavedSnapshot);
         subjects = restored.subjects; notes = restored.notes;
@@ -2033,6 +2032,9 @@ function saveData(failureMessage) {
             'Not saved. Check available device storage; your text is still in the form.'));
         return false;
     }
+    // A rendering failure must never be reported as a failed disk write.
+    try { renderAll(); } catch (error) { console.error('Saved, but screen refresh failed', error); }
+    return true;
 }
 
 
@@ -2104,8 +2106,10 @@ function renderSubjectLists(activeNotes) {
     const scoreLabel = currentLang === 'en' ? 'Score' : 'نمره';
 
     let html = '';
+    const counts = new Map();
+    activeNotes.forEach(n => counts.set(n.subjectId, (counts.get(n.subjectId) || 0) + 1));
     subjects.forEach(function (sub) {
-        const count = activeNotes.filter(function (n) { return n.subjectId === sub.id; }).length;
+        const count = counts.get(sub.id) || 0;
         html += `
             <div class="card-item" onclick="filterNotesBySubject(${sub.id})">
                 <div class="card-info">
@@ -2511,10 +2515,15 @@ function saveSubject() {
     closeModals(true);
 }
 
-/** Deletes a subject together with all of its notes (with confirmation). */
+/** Protect both active and trashed notes from cascading deletion. */
 function deleteSubject(id) {
     const sub = subjects.find(function (s) { return s.id === id; });
     const noteCount = notes.filter(function (n) { return n.subjectId === id; }).length;
+    if (!sub) return;
+    if (noteCount) {
+        alert(uiText('دا مضمون نوټونه لري. لومړی نوټونه بل مضمون ته انتقال کړئ؛ د ترش نوټونه لومړی بېرته راولئ.','این مضمون یادداشت دارد. ابتدا یادداشت‌ها را به مضمون دیگر منتقل کنید؛ موارد زباله‌دان را نخست بازیابی کنید.','This subject contains notes. Move them to another subject first; restore trashed notes before moving them.'));
+        return;
+    }
     const message = t().confirmDeleteSubject + '\n\n' +
         (sub ? sub.title : '') + ' — ' + noteCount + ' ' +
         (currentLang === 'en' ? 'notes' : 'نوټونه');
@@ -2522,7 +2531,6 @@ function deleteSubject(id) {
     if (!confirm(message)) return;
 
     subjects = subjects.filter(function (s) { return s.id !== id; });
-    notes = notes.filter(function (n) { return n.subjectId !== id; });
     saveData();
 }
 
@@ -2562,7 +2570,7 @@ function openNoteModal(editId) {
 
     const editingNote = editId ? notes.find(note => note.id === editId && !note.isTrash) : null;
     if (editId && !editingNote) return;
-    noteSubjectContextId = editingNote ? editingNote.subjectId : selectedSubjectFilter;
+    noteSubjectContextId = editingNote ? null : selectedSubjectFilter;
     if (!subjects.some(subject => subject.id === noteSubjectContextId)) noteSubjectContextId = null;
     const select = document.getElementById('note-subject-select');
     select.hidden = noteSubjectContextId != null;
@@ -3422,24 +3430,24 @@ function renderPrivacy() {
     document.getElementById('privacy-link').textContent = uiText('د محرمیت تګلاره', 'سیاست حریم خصوصی', 'Privacy policy');
     const contact = '<a href="https://wa.me/93704287401" target="_blank" rel="noopener noreferrer">WhatsApp: +93 704 287 401</a>';
     const policy = uiText(
-        `<h2>University Notes — د محرمیت تګلاره</h2><p>جوړوونکی: Wakil Ahmad Noori<br>وروستی بدلون: ۲۰۲۶/۱۰/۳۱</p>
+        `<h2>University Notes — د محرمیت تګلاره</h2><p>جوړوونکی: Wakil Ahmad Noori<br>وروستی بدلون: ۲۰۲۶/۱۲/۱۲</p>
         <h3>معلومات او ساتنه</h3><p>نوټونه، مضمونونه، نمرې، حاضري، مهالوېش، ژبه، بڼه او د حساب تاریخچه یوازې د اپ په ځايي زېرمه کې ساتل کېږي. دا نسخه حساب جوړول، اعلانونه او د جوړوونکي خپل تعقیبي خدمات نه لري؛ جوړوونکی ستاسو نوټونو ته لاسرسی نه لري او اپ یې سرور ته نه لېږي.</p>
         <h3>PDF او بهرنۍ اړیکې</h3><p>PDF په همدې وسیله، بې‌انټرنېټه جوړېږي. په Android کې د فایل ځای تاسو ټاکئ؛ د ټولې حافظې اجازې ته اړتیا نشته. که آنلاین زېرمه وټاکئ، فایل هماغه خدمت ته سپارئ. شریک شوی یا خوندي شوی PDF د اپ له پاکولو وروسته هم پاتې کېدای شي. د واټساپ او فېسبوک لینکونه یوازې ستاسو په غوښتنه پرانیستل کېږي او د هغوی خپل شرایط عملي کېږي؛ نوټونه ورسره په اتومات ډول نه شریکېږي.</p>
-        <h3>پاکول او مسؤلیت</h3><p>نوټونه ترش ته انتقالېږي؛ له ترش څخه په تلپاتې پاکولو حذفېږي. د ټولو ځايي معلوماتو د پاکولو لپاره د Android د اپ معلوماتو برخه کې Clear storage وکاروئ یا اپ لرې کړئ. د پخوانۍ نسخې معلومات په خوندي ډول نوې زېرمې ته لېږدول کېږي او زاړه نقلونه له بریالي انتقال وروسته پاکېږي. اپ آنلاین همغږي نه لري. په تنظیماتو کې په خپله غوښتنه JSON بیک‌اپ جوړول او بېرته راوستلای شئ. فایل نوټونه، ترش، نمرې، حاضري، مهالوېشونه او د حساب تاریخچه لري؛ پټنوم نه لري. خوندي یې وساتئ او د اړتیا پر وخت یې جلا پاک کړئ. که آنلاین زېرمه وټاکئ، فایل هماغه خدمت ته لېږدول کېږي. بېرته راوستل ستاسو په تایید اوسني معلومات بدلوي. د Android اختیاري قلف د موبایل PIN/بڼې/پټنوم کاروي؛ اپ یې نه لولي او نه یې ساتي. قلف له اپه تر وتلو وروسته بیا فعالېږي. د سکرین‌شاټ بندول هم اختیاري دي؛ دا قلف د نوټونو یا بیک‌اپ د فایلونو کوډول نه دي. د امنیت تنظیمات په بیک‌اپ کې نه ساتل کېږي.</p>
+        <h3>پاکول او مسؤلیت</h3><p>نوټونه ترش ته انتقالېږي؛ له ترش څخه په تلپاتې پاکولو حذفېږي. د ټولو ځايي معلوماتو د پاکولو لپاره د Android د اپ معلوماتو برخه کې Clear storage وکاروئ یا اپ لرې کړئ. د پخوانۍ نسخې معلومات په خوندي ډول نوې زېرمې ته لېږدول کېږي او زاړه نقلونه له بریالي انتقال وروسته پاکېږي. اپ آنلاین همغږي نه لري. په تنظیماتو کې په خپله غوښتنه JSON بیک‌اپ جوړول او بېرته راوستلای شئ. فایل نوټونه، ترش، نمرې، حاضري، مهالوېشونه او د حساب تاریخچه لري. په اختیاري پټنوم یې کوډولای شئ؛ ورک شوی پټنوم نه موندل کېږي. خوندي یې وساتئ او د اړتیا پر وخت یې جلا پاک کړئ. که آنلاین زېرمه وټاکئ، فایل هماغه خدمت ته لېږدول کېږي. بېرته راوستل ستاسو په تایید اوسني معلومات بدلوي. د Android اختیاري قلف د موبایل PIN/بڼې/پټنوم کاروي؛ اپ یې نه لولي او نه یې ساتي. قلف له اپه تر وتلو وروسته بیا فعالېږي. د سکرین‌شاټ بندول هم اختیاري دي؛ دا قلف د نوټونو یا بیک‌اپ د فایلونو کوډول نه دي. د امنیت تنظیمات په بیک‌اپ کې نه ساتل کېږي.</p>
         <h3>غږیز ریکارډونه</h3><p>د ریکارډ د پیل پر وخت ستاسو په اجازه مایکروفون کارول کېږي. غږیز ریکارډونه بې‌انټرنېټه یوازې د اپ په ځايي زېرمه کې ساتل او اورېدل کېږي؛ جوړوونکي یا سرور ته نه لېږل کېږي. د ریکارډ نوم بدلول، پاکول او ستاسو په ټاکلي ځای کې جلا M4A فایل ساتل شوني دي. له ریکارډ پاڼې یا اپه په وتلو، زنګ راتلو یا سکرین بندېدو ریکارډ درېږي او خوندي کېږي. غږیز ریکارډونه د JSON بیک‌اپ برخه نه دي او د بیک‌اپ په راوستلو نه بدلېږي. د اپ په پاکولو یا Clear storage سره ځايي ریکارډونه هم پاکېږي؛ مخکې یې جلا صادر کړئ. صادر شوي نقلونه تاسو پخپله اداره او پاکوئ. فایلونه جلا کوډ شوي نه دي. د نورو کسانو د غږ تر ثبتولو مخکې اجازه واخلئ.</p>
         <h3>د PDF کتابتون، سکن او شریکول</h3><p>تاسو د Android د فایل ټاکلو کړکۍ له لارې PDF فایلونه یا فولډرونه غوره کوئ؛ اپ د ټولې حافظې اجازه نه غواړي. ټاکلي PDF فایلونه او سکنونه د اپ په شخصي زېرمه کې ساتل کېږي. د فولډر اجازه تر لرې کولو پورې پاتې کېږي؛ د فولډر د اجازې لرې کول اصلي فایلونه نه پاکوي. د PDF لوستل بې‌انټرنېټه په وسیله کې ترسره کېږي. سکن د Google ML Kit او Google Play services له لارې په وسیله کې پروسس کېږي؛ لومړی ځل د اړینو برخو ډاونلوډ لپاره انټرنېټ ته اړتیا لرلای شي. دا خدمت د خپل تشخیص او د استعمال د شننې لپاره د وسیلې او اپ تخنیکي معلومات، پېژندونکي، د فعالیت او تېروتنو معلومات راټولولای شي او په HTTPS یې ګوګل ته ولېږي. د پاڼو انځورونه او PDF جوړوونکي ته نه استول کېږي. د کمرې لاسرسی د Google Play services د سکن کړکۍ اداره کوي؛ دا اپ د کمرې پراخه اجازه نه غواړي. د شریکولو پر مهال یوازې ټاکلی فایل ستاسو غوره کړي اپ ته سپارل کېږي؛ د هغه خدمت خپل شرایط پلي کېږي. PDF او سکنونه په JSON بیک‌اپ کې نه شاملېږي. د اپ پاکول داخلي کاپۍ ړنګوي، خو اصلي او جلا صادر شوي فایلونه پاتې کېږي. مهم فایلونه جلا خوندي کړئ. PDF فایلونه جلا کوډ شوي نه دي.</p>
         <h3>اجازې او اړیکه</h3><p>دا نسخه د غږ ثبتولو لپاره د مایکروفون اختیاري اجازه غواړي؛ کامرې، اړیکو، موقعیت یا د ټولې حافظې اجازه نه غواړي. که راتلونکې نسخه اعلانونه یا نور خدمات زیات کړي، دا تګلاره او د Play Store معلومات باید هم ورسره بدل شي. د پوښتنو لپاره: ${contact}</p>`,
-        `<h2>University Notes — حریم خصوصی</h2><p>سازنده: Wakil Ahmad Noori<br>آخرین تغییر: 2026-10-31</p>
+        `<h2>University Notes — حریم خصوصی</h2><p>سازنده: Wakil Ahmad Noori<br>آخرین تغییر: 2026-12-12</p>
         <h3>ذخیرۀ محلی</h3><p>یادداشت‌ها، مضمون‌ها، نمرات، حاضری، تقسیم اوقات، زبان، ظاهر و تاریخچۀ حساب فقط در ذخیرۀ محلی برنامه نگهداری می‌شوند. این نسخه حساب، تبلیغات یا ردیابی مستقل سازنده ندارد و یادداشت‌ها را به سرور نمی‌فرستد.</p>
         <h3>PDF و لینک‌ها</h3><p>PDF بدون انترنت روی دستگاه ساخته می‌شود. در Android محل ذخیره را خودتان انتخاب می‌کنید؛ دسترسی عمومی به حافظه لازم نیست. انتخاب ذخیرۀ ابری فایل را به همان خدمت می‌سپارد. PDFهای ذخیره یا شریک‌شده ممکن است پس از حذف برنامه باقی بمانند. لینک‌های واتساپ و فیسبوک فقط با انتخاب شما باز می‌شوند؛ معلومات داخلی خودکار شریک نمی‌شوند و شرایط همان خدمات اعمال می‌شود.</p>
-        <h3>حذف معلومات</h3><p>یادداشت‌ها را به زباله‌دان منتقل و سپس دایمی حذف کنید. برای پاک کردن همۀ معلومات و نقل‌های نسخۀ پیشین، در تنظیمات Android گزینه Clear storage را بزنید یا برنامه را حذف کنید. معلومات نسخۀ پیشین پس از انتقال موفق به ذخیرۀ جدید پاک می‌شوند. برنامه همگام‌سازی آنلاین ندارد. در تنظیمات می‌توانید دستی پشتیبان JSON بسازید و بازیابی کنید. فایل شامل یادداشت‌ها، زباله‌دان، نمرات، حاضری، تقسیم اوقات و تاریخچۀ حساب است و رمز ندارد؛ آن را محفوظ نگه دارید و جداگانه حذف کنید. انتخاب ذخیرۀ ابری فایل را به همان خدمت می‌سپارد. بازیابی با تأیید شما جایگزین معلومات فعلی می‌شود. قفل اختیاری Android از PIN/الگو/رمز دستگاه استفاده می‌کند؛ برنامه رمز را نمی‌خواند و ذخیره نمی‌کند. پس از ترک برنامه دوباره قفل می‌شود. مسدود کردن تصویر صفحه اختیاری است؛ این قفل فایل‌های یادداشت و پشتیبان را رمزگذاری نمی‌کند. تنظیمات امنیت داخل پشتیبان نیست.</p>
+        <h3>حذف معلومات</h3><p>یادداشت‌ها را به زباله‌دان منتقل و سپس دایمی حذف کنید. برای پاک کردن همۀ معلومات و نقل‌های نسخۀ پیشین، در تنظیمات Android گزینه Clear storage را بزنید یا برنامه را حذف کنید. معلومات نسخۀ پیشین پس از انتقال موفق به ذخیرۀ جدید پاک می‌شوند. برنامه همگام‌سازی آنلاین ندارد. در تنظیمات می‌توانید دستی پشتیبان JSON بسازید و بازیابی کنید. فایل شامل یادداشت‌ها، زباله‌دان، نمرات، حاضری، تقسیم اوقات و تاریخچۀ حساب است؛ رمزگذاری اختیاری است و رمز گمشده قابل بازیابی نیست؛ آن را محفوظ نگه دارید و جداگانه حذف کنید. انتخاب ذخیرۀ ابری فایل را به همان خدمت می‌سپارد. بازیابی با تأیید شما جایگزین معلومات فعلی می‌شود. قفل اختیاری Android از PIN/الگو/رمز دستگاه استفاده می‌کند؛ برنامه رمز را نمی‌خواند و ذخیره نمی‌کند. پس از ترک برنامه دوباره قفل می‌شود. مسدود کردن تصویر صفحه اختیاری است؛ این قفل فایل‌های یادداشت و پشتیبان را رمزگذاری نمی‌کند. تنظیمات امنیت داخل پشتیبان نیست.</p>
         <h3>ضبط‌های صوتی</h3><p>مایکروفون فقط با اجازۀ شما هنگام شروع ضبط استفاده می‌شود. صدا بدون انترنت در ذخیرۀ محلی برنامه نگهداری و پخش می‌شود و به سازنده یا سرور فرستاده نمی‌شود. می‌توانید نام را تغییر دهید، ضبط را حذف کنید یا فایل M4A را در محل انتخابی ذخیره کنید. ترک صفحۀ ضبط یا برنامه، تماس یا خاموشی صفحه ضبط را متوقف و ذخیره می‌کند. صدا داخل پشتیبان JSON نیست و بازیابی JSON آن را تغییر نمی‌دهد. با حذف برنامه یا Clear storage ضبط‌های محلی حذف می‌شوند؛ قبلاً جداگانه صادر کنید. مدیریت و حذف نقل‌های صادرشده با شماست. فایل‌ها جداگانه رمزگذاری نشده‌اند. پیش از ضبط صدای دیگران اجازۀ آنان را بگیرید.</p>
         <h3>کتابخانۀ PDF، اسکن و اشتراک‌گذاری</h3><p>فایل‌ها یا پوشه‌های PDF را با انتخاب‌گر Android انتخاب می‌کنید؛ برنامه اجازۀ تمام حافظه را نمی‌خواهد. PDFهای انتخاب‌شده و اسکن‌ها در حافظۀ خصوصی برنامه نگهداری می‌شوند. اجازۀ پوشه تا زمان برداشتن آن می‌ماند؛ برداشتن اجازه فایل‌های اصلی را حذف نمی‌کند. خواندن PDF بدون انترنت روی دستگاه انجام می‌شود. اسکن با Google ML Kit و Google Play services روی دستگاه پردازش می‌شود؛ بار اول ممکن است برای دانلود اجزای لازم به انترنت نیاز باشد. این خدمت ممکن است معلومات فنی دستگاه و برنامه، شناسه‌ها، عملکرد و خطاها را برای تشخیص و تحلیل استفاده جمع‌آوری کرده و با HTTPS به Google بفرستد. تصاویر صفحات و PDF به سازندۀ برنامه فرستاده نمی‌شوند. دسترسی کمره را پنجرۀ اسکن Google Play services مدیریت می‌کند؛ این برنامه اجازۀ گستردۀ کمره نمی‌خواهد. هنگام اشتراک‌گذاری فقط فایل انتخاب‌شده به برنامۀ منتخب شما داده می‌شود و شرایط همان خدمت اجرا می‌شود. PDF و اسکن‌ها شامل پشتیبان JSON نیستند. حذف برنامه نقل‌های داخلی را حذف می‌کند، اما فایل‌های اصلی و نقل‌های صادرشده می‌مانند. فایل‌های مهم را جدا ذخیره کنید. PDFها جداگانه رمزگذاری نشده‌اند.</p>
         <h3>اجازه‌ها و تماس</h3><p>این نسخه برای ضبط صدا اجازۀ اختیاری مایکروفون می‌خواهد؛ اجازۀ کمره، موقعیت، مخاطبین یا همۀ حافظه را درخواست نمی‌کند. افزودن تبلیغات یا خدمات در آینده نیازمند به‌روزرسانی این تگ‌لاره و معلومات Play Store است. تماس: ${contact}</p>`,
-        `<h2>University Notes — Privacy policy</h2><p>Developer: Wakil Ahmad Noori<br>Updated: 2026-10-31</p>
+        `<h2>University Notes — Privacy policy</h2><p>Developer: Wakil Ahmad Noori<br>Updated: 2026-12-12</p>
         <h3>Local data</h3><p>Notes, subjects, grades, attendance, schedule, language, theme and calculator history are stored locally in app storage. This version has no accounts, ads or developer-operated tracking. The developer does not receive your notes; the app does not upload them to a server.</p>
         <h3>PDF files and external links</h3><p>PDFs are generated offline on your device. Android asks you to choose the destination without broad storage permission. Choosing a cloud document provider sends the file to that provider. Exported or shared copies may remain after app deletion. WhatsApp and Facebook open only when selected and follow their own policies; your notes are not automatically sent to them.</p>
-        <h3>Retention and deletion</h3><p>Move notes to Trash, then permanently delete them. To erase all local data, including retained migration copies, use Android Settings → Apps → University Notes → Storage → Clear storage, or uninstall the app. Legacy local records are removed after a successful migration save. There is no online sync. Settings offers manual JSON backup and restore, including notes, Trash, grades, attendance, timetables and calculator history. Backup files are not encrypted; keep them safe. Choosing a cloud provider sends the file to that provider. Restore replaces current data only after confirmation. Optional Android app lock uses your device PIN, pattern or password; the app never reads or stores that credential. It locks again when you leave the app. Screenshot protection is optional. App lock does not encrypt note or backup files. Security settings are device-only and excluded from backups. Exported files must be deleted separately.</p>
+        <h3>Retention and deletion</h3><p>Move notes to Trash, then permanently delete them. To erase all local data, including retained migration copies, use Android Settings → Apps → University Notes → Storage → Clear storage, or uninstall the app. Legacy local records are removed after a successful migration save. There is no online sync. Settings offers manual JSON backup and restore, including notes, Trash, grades, attendance, timetables and calculator history. Backups are plain JSON unless you choose password encryption (AES-GCM). Keep plain files safe; a lost encryption password cannot be recovered. Choosing a cloud provider sends the file to that provider. Restore replaces current data only after confirmation. Optional Android app lock uses your device PIN, pattern or password; the app never reads or stores that credential. It locks again when you leave the app. Screenshot protection is optional. App lock does not encrypt note or backup files. Security settings are device-only and excluded from backups. Exported files must be deleted separately.</p>
         <h3>Voice recordings</h3><p>The microphone is used with your permission when you start recording. Audio is recorded, stored and played offline in private app storage; it is not sent to the developer or a server. You can rename, delete or export M4A files to a location you choose. Leaving the Record page or app, calls or screen-off stop and save recording. Voice recordings are excluded from JSON backups and are unchanged by JSON restore. Uninstalling or clearing app storage deletes local recordings; export separate copies first. You manage and delete exported copies separately. Files are not separately encrypted. Obtain permission before recording other people.</p>
         <h3>PDF library, scanning and sharing</h3><p>You choose PDFs or folders through Android's document picker; the app does not request all-files access. Imported PDFs and scans are kept in private app storage. Selected folder access persists until removed; removing access never deletes original files. PDF reading works offline on your device. Optional document scanning uses Google ML Kit and Google Play services for on-device processing; first use may require internet to download scanner components. The Google SDK may collect device and application information, identifiers, performance metrics and error events for diagnostics and usage analytics, transmitted to Google using HTTPS. Document images and PDFs are not sent to the app developer. Google Play services manages camera access in the scanner flow; the app requests no broad camera permission. Sharing sends only your selected file to the app you choose, under that service's own terms. PDFs and scans are excluded from JSON backups. Uninstalling or clearing app storage removes internal copies; original and separately exported files remain. Save important copies separately. PDF files are not separately encrypted.</p>
         <h3>Permissions and contact</h3><p>Microphone access is optional and requested to record voice notes. This version requests no camera, contacts, location or broad file access. If future versions add advertising or other services, this policy and the Play Store disclosures must be updated. Questions: ${contact}</p>`);
@@ -3666,7 +3674,10 @@ function renderSettings() {
         'security-screen-label': ['سکرین‌شاټ او د سکرین ثبت بندول','مسدود کردن تصویر و ضبط صفحه','Block screenshots and screen recording'],
         'security-lock-now': ['اوس قلف کول','همین حالا قفل شود','Lock now'],
         'backup-title': ['بیک‌اپ او بېرته راوستل','پشتیبان و بازیابی','Backup and restore'],
-        'backup-desc': ['مضمونونه، ټول نوټونه (د ترش په ګډون)، نمرې، حاضري، مهالوېشونه او د حساب تاریخچه په JSON فایل کې وساتئ. فایل پټنوم نه لري؛ خوندي ځای کې یې وساتئ. اپ یې په اتومات ډول انټرنېټ ته نه لېږي. غږیز ریکارډونه او PDF فایلونه په دې بیک‌اپ کې نشته؛ د ریکارډ له پاڼې یې جلا خوندي کړئ.','مضمون‌ها، تمام یادداشت‌ها (با زباله‌دان)، نمرات، حاضری، تقسیم اوقات و تاریخچۀ حساب را در فایل JSON ذخیره کنید. فایل رمز ندارد؛ آن را محفوظ نگه دارید. برنامه آن را خودکار به انترنت نمی‌فرستد. ضبط‌های صوتی و فایل‌های PDF داخل این پشتیبان نیستند؛ از صفحۀ ضبط جداگانه ذخیره کنید.','Save subjects, all notes (including Trash), grades, attendance, timetables and calculator history to a JSON file. The file is not encrypted; keep it somewhere safe. The app never uploads it automatically. Voice recordings and PDFs are not included; save separate copies from their pages.'],
+        'backup-desc': ['مضمونونه، نوټونه، نمرې، حاضري، مهالوېشونه، د حساب تاریخچه او امتحانونه په JSON فایل کې وساتئ. فایل عادي JSON دی، مګر په اختیاري پټنوم یې کوډولای شئ؛ خوندي یې وساتئ. غږیز ریکارډونه، PDF فایلونه او د همصنفیانو شمېرې پکې نشته؛ چې ممکن وي جلا یې وساتئ.','مضمون‌ها، یادداشت‌ها، نمرات، حاضری، تقسیم اوقات، تاریخچۀ حساب و امتحان‌ها را در فایل JSON ذخیره کنید. فایل JSON عادی است مگر رمزگذاری اختیاری را انتخاب کنید؛ آن را محفوظ نگه دارید. صدا، PDF و شماره‌های هم‌صنفی‌ها شامل نیستند؛ در صورت امکان جدا ذخیره کنید.','Save subjects, notes, grades, attendance, timetables, calculator history and exam plans to a JSON file. It is not encrypted. Keep it safe. Voice recordings, PDFs and classmate contacts are excluded; save separate copies where available.'],
+        'backup-password-label': ['اختیاري پټنوم','رمز اختیاری','Optional password'],
+        'backup-password-confirm-label': ['د صادرولو لپاره پټنوم بیا ولیکئ','برای صدور رمز را تکرار کنید','Repeat password for export'],
+        'backup-password-hint': ['د نوي کوډ شوي بیک‌اپ لپاره له ۴ تر ۱۲ تورو پټنوم ولیکئ؛ اوږد او نااټکلېدونکی پټنوم غوره دی.  د راوستلو لپاره یوازې لومړی پټنوم وکاروئ. که دواړه تش وي، عادي بیک‌اپ جوړېږي. ورک شوی پټنوم بېرته نه موندل کېږي.','برای پشتیبان رمزگذاری‌شدۀ جدید رمز ۴ تا ۱۲ نویسه وارد کنید؛ رمز طولانی و غیرقابل حدس بهتر است.  برای بازیابی فقط رمز اول لازم است. اگر هر دو خالی باشند، پشتیبان عادی ساخته می‌شود. رمز گمشده قابل بازیابی نیست.','Use 4–12 characters for new encrypted backups. A longer, unpredictable password is safer. For restore, enter only the first password. Leave both blank for plain export. Lost passwords cannot be recovered.'],
         'backup-export': ['بیک‌اپ خوندي کول','ذخیرۀ پشتیبان','Save backup'],
         'backup-import': ['بیک‌اپ ټاکل','انتخاب پشتیبان','Choose backup'],
         'backup-restore': ['معلومات بېرته راوستل','بازیابی معلومات','Restore data'],
@@ -3778,6 +3789,20 @@ function validateBackup(text) {
         noteIds.add(v.id);
     });
     if (s.calc.length > 10 || !s.calc.every(string)) bad();
+    // Reject malformed exam records rather than silently dropping user data.
+    if (s.exams !== undefined) {
+        if (!Array.isArray(s.exams) || s.exams.length > 80) bad();
+        const examIds = new Set();
+        s.exams.forEach(e => {
+            if (!object(e) || !id(e.id) || examIds.has(e.id) || !string(e.title) || !e.title.trim() || e.title.length > 120 || !Number.isFinite(examDateDay(e.date)) || !Array.isArray(e.chapters) || e.chapters.length > 100) bad();
+            examIds.add(e.id);
+            const chapterIds = new Set();
+            e.chapters.forEach(ch => {
+                if (!object(ch) || !id(ch.id) || chapterIds.has(ch.id) || !string(ch.title) || !ch.title.trim() || ch.title.length > 120 || !['pending','studying','done'].includes(ch.status) || !(ch.noteId === null || id(ch.noteId)) || !string(ch.pdfId) || ch.pdfId.length > 160) bad();
+                chapterIds.add(ch.id);
+            });
+        });
+    }
     const schedule = s.schedule;
     if (!object(schedule) || schedule.version !== 2 || !Array.isArray(schedule.items)) bad();
     const lessonKeys = Array.from({length:24},(_,i) => 'day_' + Math.floor(i/4) + '_slot_' + (i%4+1));
@@ -3800,11 +3825,57 @@ function validateBackup(text) {
     // Copy only known fields: imported text is rendered as text, never executable markup.
     return {state:{version:6,subjects:sanitizeSubjects(s.subjects),notes:sanitizeNotes(s.notes),calc:sanitizeCalcHistory(s.calc),schedule:sanitizeSchedule(schedule),exams:s.exams === undefined ? undefined : sanitizeExams(s.exams)},preferences:{language:p.language,theme:p.theme}};
 }
+// Password-based authenticated encryption. The password is never stored.
+const BACKUP_KDF_ITERATIONS = 600000;
+function backupBase64(bytes) {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
+    return btoa(binary);
+}
+function backupBytes(value) {
+    if (typeof value !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(value)) throw Error('Invalid encoding');
+    return Uint8Array.from(atob(value), ch => ch.charCodeAt(0));
+}
+async function backupKey(password, salt) {
+    if (!globalThis.crypto?.subtle) throw Error('Encryption unavailable');
+    const material = await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:BACKUP_KDF_ITERATIONS,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function validNewBackupPassword(password) {
+    const length = typeof password === 'string' ? Array.from(password).length : 0;
+    return length >= 4 && length <= 12;
+}
+async function encryptBackup(text,password) {
+    if (!validNewBackupPassword(password)) throw Error('Invalid password length');
+    const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+    const key=await backupKey(password,salt);
+    const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text));
+    return JSON.stringify({format:'university-notes-backup',version:2,kdf:'PBKDF2-SHA256',iterations:BACKUP_KDF_ITERATIONS,cipher:'AES-256-GCM',salt:backupBase64(salt),iv:backupBase64(iv),data:backupBase64(new Uint8Array(ciphertext))});
+}
+async function decodeBackup(text,password) {
+    if (typeof text !== 'string' || new Blob([text]).size > BACKUP_LIMIT) throw Error('Invalid backup size');
+    const envelope=JSON.parse(text.replace(/^\uFEFF/,''));
+    if (envelope?.format !== 'university-notes-backup' || envelope.version !== 2) return validateBackup(text);
+    if (!password || password.length > 256 || envelope.kdf !== 'PBKDF2-SHA256' || envelope.iterations !== BACKUP_KDF_ITERATIONS || envelope.cipher !== 'AES-256-GCM') throw Error('Invalid encrypted backup');
+    const salt=backupBytes(envelope.salt),iv=backupBytes(envelope.iv),data=backupBytes(envelope.data);
+    if(salt.length!==16||iv.length!==12||data.length<16) throw Error('Invalid encryption metadata');
+    const key=await backupKey(password,salt);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data);
+    return validateBackup(new TextDecoder('utf-8',{fatal:true}).decode(plain));
+}
+function clearBackupPasswords(){
+    byId('backup-password').value='';byId('backup-password-confirm').value='';
+}
 async function exportBackup() {
     if (backupBusy) return;
     backupBusy = true; renderSettings();
     try {
-        const data = JSON.stringify(backupDocument());
+        const password=byId('backup-password').value, repeated=byId('backup-password-confirm').value;
+        if ((password || repeated) && (password !== repeated || !validNewBackupPassword(password))) {
+            alert(uiText('پټنومونه باید یو شان او له ۴ تر ۱۲ تورو پورې وي.','رمزها باید یکسان و بین ۴ تا ۱۲ نویسه باشند.','Passwords must match and contain 4–12 characters.'));return;
+        }
+        const plain = JSON.stringify(backupDocument());
+        const data = password ? await encryptBackup(plain,password) : plain;
         const blob = new Blob([data],{type:'application/json'});
         if (blob.size > BACKUP_LIMIT) throw new Error('SIZE');
         const fileName = 'University-Notes-Backup-' + new Date().toISOString().slice(0,10) + '.json';
@@ -3819,10 +3890,10 @@ async function exportBackup() {
             showStatus(uiText('د بیک‌اپ دانلود پیل شو.','دانلود پشتیبان آغاز شد.','Backup download started.'));
         }
     } catch (err) { backupError(); }
-    finally { backupBusy=false;renderSettings(); }
+    finally { clearBackupPasswords();backupBusy=false;renderSettings(); }
 }
 function backupError() {
-    alert(uiText('بیک‌اپ بشپړ نه شو. د University Notes سم JSON فایل (تر ۸ MB)، تش ځای او د Android نوې نسخه وګورئ. اوسني معلومات نه دي بدل شوي.','پشتیبان کامل نشد. فایل JSON درست University Notes (تا ۸ MB)، فضای خالی و نسخۀ جدید Android را بررسی کنید. معلومات فعلی تغییر نکرد.','Backup could not be completed. Check the University Notes JSON file (up to 8 MB), free storage and updated Android app. Your current data was not changed.'));
+    alert(uiText('بیک‌اپ بشپړ نه شو. پټنوم (که کوډ شوی وي)، د University Notes سم JSON فایل (تر ۸ MB)، تش ځای او د Android نوې نسخه وګورئ. اوسني معلومات نه دي بدل شوي.','پشتیبان کامل نشد. رمز (در صورت رمزگذاری)، فایل JSON درست University Notes (تا ۸ MB)، فضای خالی و نسخۀ جدید Android را بررسی کنید. معلومات فعلی تغییر نکرد.','Backup could not be completed. Check the password (for encrypted files), University Notes JSON file (up to 8 MB), free storage and updated Android app. Your current data was not changed.'));
 }
 async function chooseBackup() {
     if (backupBusy) return;
@@ -3832,9 +3903,9 @@ async function chooseBackup() {
     try {
         if (!universityNative) throw new Error('BRIDGE');
         const result = await universityNative.openBackup();
-        if (!result.cancelled) pendingBackup=validateBackup(result.data);
+        if (!result.cancelled) pendingBackup=await decodeBackup(result.data,byId('backup-password').value);
     } catch (err) { backupError(); }
-    finally { backupBusy=false;renderSettings(); }
+    finally { clearBackupPasswords();backupBusy=false;renderSettings(); }
 }
 async function readBackupFile(input) {
     if (backupBusy || !input.files.length) return;
@@ -3842,9 +3913,9 @@ async function readBackupFile(input) {
     try {
         const file=input.files[0];
         if(file.size > BACKUP_LIMIT) throw new Error('SIZE');
-        pendingBackup=validateBackup(await file.text());
+        pendingBackup=await decodeBackup(await file.text(),byId('backup-password').value);
     } catch(err) { backupError(); }
-    finally { input.value='';backupBusy=false;renderSettings(); }
+    finally { input.value='';clearBackupPasswords();backupBusy=false;renderSettings(); }
 }
 function cancelBackupPreview() { pendingBackup=null;document.getElementById('backup-file').value='';renderSettings(); }
 function restoreBackup() {
@@ -3859,6 +3930,7 @@ function restoreBackup() {
     pendingBackup=null;
     setTheme(next.preferences.theme);setLanguage(next.preferences.language);
     calcClear();renderAll();renderSettings();
+    void syncLessonAlarms(false);
     showStatus(uiText('معلومات په بریالیتوب بېرته راوستل شول.','معلومات با موفقیت بازیابی شد.','Data restored successfully.'));
 }
 

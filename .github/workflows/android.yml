@@ -3,7 +3,10 @@ name: University Notes Android
 on:
   push:
     branches: [main]
-    paths: ['noori-1.html', 'wakil.html', '.github/workflows/android.yml', 'privacy-policy.html', 'app-icon.png']
+    paths: ['noori-1.html', 'wakil.html', '.github/workflows/android.yml', 'privacy-policy.html', 'app-icon.png', 'tests/**']
+  pull_request:
+    branches: [main]
+    paths: ['noori-1.html', 'tests/**', '.github/workflows/android.yml', 'privacy-policy.html', 'app-icon.png']
   workflow_dispatch:
     inputs:
       html_file:
@@ -48,6 +51,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Run JavaScript regression tests
+        run: node --test tests/regression.test.mjs
 
       - name: Setup Java 21
         uses: actions/setup-java@v4
@@ -527,7 +533,7 @@ jobs:
                   String data=call.getString("data", "");
                   if(data.isEmpty() || data.length()>MAX_BACKUP_BYTES || data.getBytes(StandardCharsets.UTF_8).length>MAX_BACKUP_BYTES) {call.reject("Invalid backup size");return;}
                   try { org.json.JSONObject json=new org.json.JSONObject(data);
-                      if (!"university-notes-backup".equals(json.optString("format")) || json.optInt("version")!=1) {call.reject("Invalid backup");return;}
+                      if (!"university-notes-backup".equals(json.optString("format")) || (json.optInt("version")!=1 && json.optInt("version")!=2)) {call.reject("Invalid backup");return;}
                   } catch(Exception error) {call.reject("Invalid backup");return;}
                   if(!backupActive.compareAndSet(false,true)) {call.reject("Another backup is active");return;}
                   String name=call.getString("fileName","University-Notes-Backup.json").replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]","_");
@@ -1220,6 +1226,14 @@ jobs:
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_21
                   targetCompatibility JavaVersion.VERSION_21
+              }
+              buildTypes {
+                  debug {
+                      applicationIdSuffix '.test'
+                      versionNameSuffix '-test'
+                      resValue 'string', 'app_name', 'University Notes Test'
+                      resValue 'string', 'title_activity_main', 'University Notes Test'
+                  }
               }
           }
           if (System.getenv('SIGN_RELEASE') == 'true') {
@@ -2097,7 +2111,7 @@ jobs:
           reader.set('{' + android_ns + '}process', ':pdf_reader')
           provider = ET.SubElement(application, 'provider')
           provider.set('{' + android_ns + '}name', '.PdfShareProvider')
-          provider.set('{' + android_ns + '}authorities', 'com.noori.universitynotes.pdf.share')
+          provider.set('{' + android_ns + '}authorities', '${applicationId}.pdf.share')
           provider.set('{' + android_ns + '}exported', 'false')
           provider.set('{' + android_ns + '}grantUriPermissions', 'true')
           provider.set('{' + android_ns + '}process', ':pdf_share')
@@ -2168,6 +2182,25 @@ jobs:
                   if len(features) != 1 or features[0].get(android + 'required') != 'false':
                       raise SystemExit(f'{name} must be optional in {manifest}')
           PYCHECKMANIFEST
+          # Ensure the test APK installs alongside production, with distinct provider authorities.
+          python3 - <<'PYCHECKIDENTITY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          ns = '{http://schemas.android.com/apk/res/android}'
+          for variant, package in [('debug', 'com.noori.universitynotes.test'), ('release', 'com.noori.universitynotes')]:
+              manifests = sorted(Path('app/build/intermediates/merged_manifests/' + variant).rglob('AndroidManifest.xml'))
+              if not manifests:
+                  raise SystemExit('Missing merged manifest for ' + variant)
+              for manifest in manifests:
+                  root = ET.parse(manifest).getroot()
+                  if root.get('package') != package:
+                      raise SystemExit('Unexpected package in ' + str(manifest))
+                  authorities = [p.get(ns + 'authorities') for p in root.findall('./application/provider')]
+                  if package + '.pdf.share' not in authorities:
+                      raise SystemExit('Incorrect PDF provider in ' + str(manifest))
+                  if package + '.fileprovider' not in authorities:
+                      raise SystemExit('Incorrect Capacitor provider in ' + str(manifest))
+          PYCHECKIDENTITY
           mkdir -p "$WORK_DIR/deliverables"
           cp app/build/outputs/apk/debug/app-debug.apk "$WORK_DIR/deliverables/University-Notes-TEST-ONLY.apk"
           if [ "$SIGN_RELEASE" = 'true' ]; then
@@ -2183,7 +2216,7 @@ jobs:
           name: University-Notes-Android-${{ github.run_number }}
           path: ${{ env.WORK_DIR }}/deliverables/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
       - name: Upload lint report
         if: always()
@@ -2192,7 +2225,7 @@ jobs:
           name: University-Notes-Lint-${{ github.run_number }}
           path: ${{ env.WORK_DIR }}/android/app/build/reports/lint-results-release.*
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 30
 
       - name: Remove temporary upload key
         if: always()
