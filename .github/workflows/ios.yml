@@ -40,7 +40,15 @@ jobs:
           test -s "$app/public/index.html"
           ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/University-Notes-iOS-Simulator.zip"
 
+      - name: Upload simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: University-Notes-iOS-Simulator
+          path: ${{ runner.temp }}/University-Notes-iOS-Simulator.zip
+          if-no-files-found: error
+
       - name: Launch University Notes on an iPhone simulator
+        timeout-minutes: 5
         run: |
           set -euo pipefail
           simulator=$(xcrun simctl list devices available --json | python3 -c '
@@ -52,10 +60,3 @@ jobs:
           xcrun simctl bootstatus "$simulator" -b
           xcrun simctl install "$simulator" "$RUNNER_TEMP/university-notes-ios/Build/Products/Debug-iphonesimulator/App.app"
           xcrun simctl launch "$simulator" com.noori.universitynotes
-
-      - name: Upload simulator app
-        uses: actions/upload-artifact@v4
-        with:
-          name: University-Notes-iOS-Simulator
-          path: ${{ runner.temp }}/University-Notes-iOS-Simulator.zip
-          if-no-files-found: error
