@@ -97,7 +97,7 @@ private final class FilePreview: QLPreviewController, QLPreviewControllerDataSou
 final class UniversityFilesPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "UniversityFilesPlugin"
     let jsName = "UniversityNative"
-    let pluginMethods = [
+    let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "openExternal", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveBackup", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openBackup", returnType: CAPPluginReturnPromise),
@@ -256,7 +256,7 @@ final class UniversityFilesPlugin: CAPPlugin, CAPBridgedPlugin {
 final class PDFLibraryPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCameraViewControllerDelegate {
     let identifier = "PDFLibraryPlugin"
     let jsName = "PdfLibrary"
-    let pluginMethods = [
+    let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getCapabilities", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "list", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),

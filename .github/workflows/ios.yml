@@ -40,6 +40,19 @@ jobs:
           test -s "$app/public/index.html"
           ditto -c -k --sequesterRsrc --keepParent "$app" "$RUNNER_TEMP/University-Notes-iOS-Simulator.zip"
 
+      - name: Launch University Notes on an iPhone simulator
+        run: |
+          set -euo pipefail
+          simulator=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          print(next(device["udid"] for devices in runtimes.values()
+                     for device in devices if device["name"].startswith("iPhone")))
+          ')
+          xcrun simctl bootstatus "$simulator" -b
+          xcrun simctl install "$simulator" "$RUNNER_TEMP/university-notes-ios/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$simulator" com.noori.universitynotes
+
       - name: Upload simulator app
         uses: actions/upload-artifact@v4
         with:
