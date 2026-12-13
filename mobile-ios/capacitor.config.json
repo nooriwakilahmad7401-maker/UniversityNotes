@@ -1,0 +1,6 @@
+{
+  "appId": "com.noori.universitynotes",
+  "appName": "University Notes",
+  "webDir": "www",
+  "server": { "hostname": "localhost" }
+}

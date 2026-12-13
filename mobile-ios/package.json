@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@capacitor/cli": "8.5.3",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/ios": "8.5.3"
+  },
+  "name": "university-notes-ios",
+  "version": "1.0.0",
+  "scripts": {
+    "prepare:ios": "node prepare.mjs"
+  },
+  "private": true
+}

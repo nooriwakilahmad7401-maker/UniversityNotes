@@ -1,0 +1,12 @@
+#settings-row-security,
+#settings-row-update,
+.schedule-reminders,
+#pdf-folder,
+.nav-item[onclick="switchPage('recordings')"] {
+    display: none !important;
+}
+
+nav .nav-item {
+    flex: 1 1 0;
+    width: auto;
+}
